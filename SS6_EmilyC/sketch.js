@@ -1,15 +1,15 @@
+
 /*
 Name: Emily C.
-Title: Autumn Forest
+Title: Autumn Trees
 Instructions:
-Hold any key and drag the mouse to create leaves.
-Press C to clear all the leaves.
+Hold any key and move the mouse to create leaves.
 */
 
 let canvasSize = 600;
 let centerX = 300;
 
-// Arrays for the leaves
+// Arrays for leaf positions
 let leafX = [];
 let leafY = [];
 
@@ -30,7 +30,23 @@ function draw() {
 
   drawTrees();
 
-  // Draw all the leaves stored in the arrays
+  if (keyIsPressed) {
+
+    let i = 0;
+
+    while (i < 5) {
+
+      let newLeafX = mouseX + random(-30, 30);
+      let newLeafY = mouseY + random(-30, 30);
+
+      leafX.push(newLeafX);
+      leafY.push(newLeafY);
+
+      i++;
+    }
+  }
+
+  // Draw the leaves using the arrays
   for (let i = 0; i < leafX.length; i++) {
 
     if (leafX[i] > 400) {
@@ -48,33 +64,6 @@ function draw() {
       leafX[i] - 4, leafY[i] + 6,
       leafX[i] + 4, leafY[i] + 6
     );
-  }
-}
-
-function mouseDragged() {
-
-  if (keyIsPressed) {
-
-    let i = 0;
-
-    while (i < 2) {
-
-      let newLeafX = mouseX + random(-30, 30);
-      let newLeafY = mouseY + random(-30, 30);
-
-      leafX.push(newLeafX);
-      leafY.push(newLeafY);
-
-      i++;
-    }
-  }
-}
-
-function keyPressed() {
-
-  if (key == 'c' || key == 'C') {
-    leafX = [];
-    leafY = [];
   }
 }
 
@@ -110,7 +99,3 @@ function drawTrees() {
     );
   }
 }
-
-
-
-
