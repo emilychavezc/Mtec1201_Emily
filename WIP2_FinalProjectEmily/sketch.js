@@ -16,6 +16,7 @@ Open all gifts to win
 let backgroundImage;
 let instructionCard;
 let soundtrack;
+let postit;
 
 let canvasWidth = 1200;
 let canvasHeight = 900;
@@ -185,9 +186,10 @@ let answerWasCorrect = false;
 // LOAD IMAGES
 
 function preload() {
-  backgroundImage = loadImage("images/christmas-background.png");
+  backgroundImage = loadImage("images/treebackground.png");
   instructionCard = loadImage("images/instruction-card.png");
   soundtrack = loadSound("sounds/soundtrack.mp3");
+  postit = loadImage("images/post it.png");
 }
 
 
@@ -199,14 +201,13 @@ function setup() {
 
   textAlign(CENTER, CENTER);
 
-  // Invisible areas over the five gifts
-  gifts.push(new Gift(270, 645, 135, 145));
-  gifts.push(new Gift(395, 650, 135, 145));
-  gifts.push(new Gift(535, 650, 135, 145));
-  gifts.push(new Gift(675, 640, 145, 145));
-  gifts.push(new Gift(830, 650, 110, 145));
+  // Five colorful gifts
+  gifts.push(new Gift(270, 645, 135, 145, color(190, 40, 50)));
+  gifts.push(new Gift(395, 650, 135, 145, color(35, 130, 75)));
+  gifts.push(new Gift(535, 650, 135, 145, color(55, 100, 190)));
+  gifts.push(new Gift(675, 640, 145, 145, color(145, 75, 170)));
+  gifts.push(new Gift(830, 650, 110, 145, color(235, 105, 150)));
 }
-
 
 // DRAW
 
@@ -254,6 +255,20 @@ function drawBackground() {
 function drawWelcome() {
 
   drawBackground();
+
+  // Bordeaux rectangle behind the title
+  noStroke();
+  fill(110, 25, 45);
+  rect(250, 305, 700, 90, 15);
+
+  // Bordeaux rectangle behind the subtitle
+  fill(110, 25, 45);
+  rect(300, 390, 600, 60, 12);
+
+  // Bordeaux rectangle behind PRESS ENTER
+  fill(110, 25, 45);
+  rect(370, 475, 460, 65, 12);
+
 
   textFont("Georgia");
   textStyle(BOLD);
@@ -377,22 +392,31 @@ function drawGame() {
 
   drawBackground();
 
+  // Post-it
+  image(postit, 950, 70, 230, 300);
+
+  // Text on post-it
+  push();
+
   textFont("Georgia");
   textStyle(BOLD);
-  textSize(34);
-  fill(255, 220, 140);
-  text("Choose a Christmas Gift!", 600, 90);
+  textAlign(CENTER, CENTER);
 
-  textSize(22);
-  fill(255);
-  text("Mistakes: " + mistakes + " / " + maxMistakes, 600, 145);
+  fill(100, 50, 30);
+  textSize(18);
+  text("Choose a\nChristmas Gift!", 1065, 130);
 
-  // Display gifts
+  fill(100,50,30);
+  textSize(20);
+  text("Mistakes: " + mistakes + " / " + maxMistakes, 1035, 215);
+
+  pop();
+
+  // Gifts
   for (let i = 0; i < gifts.length; i++) {
     gifts[i].display();
   }
 }
-
 
 // QUESTION SCREEN
 
@@ -751,34 +775,231 @@ function keyPressed() {
 
 class Gift {
 
-  constructor(x, y, w, h) {
+  constructor(x, y, w, h, giftColor) {
 
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
 
+    this.giftColor = giftColor || color(200, 40, 50);
+
     this.opened = false;
   }
 
 
-  // Display gift interaction
+  // Display the 3D gift
   display() {
 
-    // Highlight gift when mouse is over it
-    if (
-      this.contains(mouseX, mouseY) &&
-      this.opened === false
-    ) {
+    let boxW = this.w * 0.75;
+    let boxH = this.h * 0.55;
+    let depth = this.h * 0.18;
+
+    let boxX = this.x + (this.w - boxW) / 2;
+    let boxY = this.y + this.h - boxH - depth;
+
+    // Colors
+    let frontColor = this.giftColor;
+
+    let sideColor = color(
+      red(this.giftColor) * 0.65,
+      green(this.giftColor) * 0.65,
+      blue(this.giftColor) * 0.65
+    );
+
+    let topColor = color(
+      red(this.giftColor) * 1.2,
+      green(this.giftColor) * 1.2,
+      blue(this.giftColor) * 1.2
+    );
+
+    let ribbonColor = color(255, 220, 120);
+
+
+    // Shadow
+    noStroke();
+    fill(0, 0, 0, 60);
+
+    ellipse(
+      boxX + boxW / 2 + depth / 2,
+      boxY + boxH + depth + 5,
+      boxW * 1.1,
+      depth
+    );
+
+
+    // Front face
+    fill(frontColor);
+    quad(
+      boxX,
+      boxY + depth,
+      boxX + boxW,
+      boxY + depth,
+      boxX + boxW,
+      boxY + boxH + depth,
+      boxX,
+      boxY + boxH + depth
+    );
+
+
+    // Right side face
+    fill(sideColor);
+    quad(
+      boxX + boxW,
+      boxY + depth,
+      boxX + boxW + depth,
+      boxY,
+      boxX + boxW + depth,
+      boxY + boxH,
+      boxX + boxW,
+      boxY + boxH + depth
+    );
+
+
+    // Top face
+    if (this.opened === false) {
+
+     fill(topColor);
+     quad(
+     boxX,
+     boxY + depth,
+     boxX + boxW,
+     boxY + depth,
+     boxX + boxW + depth,
+     boxY,
+     boxX + depth,
+     boxY
+   );
+
+} else {
+
+  // Inside of the open gift
+  fill(80, 35, 35);
+  quad(
+    boxX,
+    boxY + depth,
+    boxX + boxW,
+    boxY + depth,
+    boxX + boxW + depth,
+    boxY,
+    boxX + depth,
+    boxY
+  );
+}
+
+
+    // Front ribbon
+    if (this.opened === false) {
+
+      fill(ribbonColor);
+      rect(
+        boxX + boxW * 0.42,
+        boxY + depth + 5,
+        boxW * 0.16,
+        boxH - 5
+      );
+
+      // Top ribbon
+      quad(
+        boxX + boxW * 0.42,
+        boxY + depth,
+        boxX + boxW * 0.58,
+        boxY + depth,
+        boxX + depth + boxW * 0.58,
+        boxY,
+        boxX + depth + boxW * 0.42,
+        boxY
+      );
+    }
+
+
+    // Lid position
+    let lidY = this.opened ? -55 : 0;
+
+
+    // Lid
+    fill(topColor);
+    quad(
+      boxX - 5,
+      boxY + depth - 12 + lidY,
+      boxX + boxW + 5,
+      boxY + depth - 12 + lidY,
+      boxX + boxW + depth + 5,
+      boxY - 12 + lidY,
+      boxX + depth - 5,
+      boxY - 12 + lidY
+    );
+
+
+    // Lid front
+    fill(frontColor);
+    rect(
+      boxX,
+      boxY + depth - 12 + lidY,
+      boxW,
+      12
+    );
+
+
+    // Lid side
+    fill(sideColor);
+    quad(
+      boxX + boxW,
+      boxY + depth - 12 + lidY,
+      boxX + boxW + depth,
+      boxY - 12 + lidY,
+      boxX + boxW + depth,
+      boxY + lidY,
+      boxX + boxW + 5,
+      boxY + depth + lidY
+    );
+
+
+    // Bow
+    if (this.opened === false) {
 
       noFill();
-      stroke(255, 220, 140);
-      strokeWeight(4);
-      rect(this.x, this.y, this.w, this.h, 12);
+      stroke(ribbonColor);
+      strokeWeight(5);
+
+      ellipse(
+        boxX + boxW * 0.42,
+        boxY - 15,
+        boxW * 0.22,
+        18
+      );
+
+      ellipse(
+        boxX + boxW * 0.58,
+        boxY - 15,
+        boxW * 0.22,
+        18
+      );
+
       noStroke();
     }
 
-    // Show check mark on opened gifts
+
+    // Highlight when mouse is over the gift
+    if (this.contains(mouseX, mouseY) && this.opened === false) {
+
+      noFill();
+      stroke(255, 230, 150);
+      strokeWeight(3);
+
+      rect(
+        this.x,
+        this.y,
+        this.w,
+        this.h,
+        12
+      );
+
+      noStroke();
+    }
+
+
+    // Check mark when opened
     if (this.opened === true) {
 
       textFont("Georgia");
@@ -795,7 +1016,7 @@ class Gift {
   }
 
 
-  // Check if mouse is inside gift
+  // Check if mouse is inside the original hitbox
   contains(px, py) {
 
     return (
